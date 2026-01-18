@@ -2,46 +2,35 @@ package database
 
 import (
 	"context"
-	"database/sql"
 	"fmt"
 	"gtools/ent"
-	"gtools/env"
 
 	"github.com/charmbracelet/log"
 
-	_ "github.com/go-sql-driver/mysql"
+	"gtools/env"
+
+	_ "github.com/lib/pq"
 )
 
 func StartDatabase() *ent.Client {
 	log.Info("Starting database...")
 
-	MYSQL_URL := fmt.Sprintf("%v:%v@tcp(localhost:%v)/", env.GetEnv("MYSQL_USER"), env.GetEnv("MYSQL_PASSWORD"), env.GetEnv("MYSQL_PORT"))
+	fmt.Println(env.GetEnv("DATABASE_NAME"))
 
-	db, err := sql.Open("mysql", MYSQL_URL)
-
-	if err != nil {
-		panic(fmt.Sprintf("Error in open sql %v", err))
-	}
-
-	_, err = db.Exec("CREATE DATABASE IF NOT EXISTS gtools")
-
-	if err != nil {
-		panic(fmt.Sprintf("Error in create database gtools %v", err))
-	}
-
-	db.Close()
-
-	client, err := ent.Open("mysql", MYSQL_URL+"gtools?parseTime=True")
+	client, err := ent.Open(
+		"postgres",
+		fmt.Sprintf("host=%s port=%s user=%s dbname=%s password=%s sslmode=disable",
+			env.GetEnv("DATABASE_HOST"), env.GetEnv("DATABASE_PORT"), env.GetEnv("DATABASE_USER"), env.GetEnv("DATABASE_NAME"), env.GetEnv("DATABASE_PASSWORD"),
+		),
+	)
 
 	if err != nil {
-		log.Error("Error in open database", err)
+		log.Fatalf("failed opening connection to postgres: %v", err)
 	}
 
 	if err := client.Schema.Create(context.Background()); err != nil {
-		log.Error("failed creating schema resources: %v", err)
+		log.Fatalf("failed creating schema resources: %v", err)
 	}
-
-	log.Info("Database started")
 
 	return client
 }
