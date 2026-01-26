@@ -1,23 +1,32 @@
 package controllers
 
 import (
-	"fmt"
+	"gtools/common/response"
 	"gtools/ent"
 	usecases "gtools/modules/users/use-cases"
 
 	"github.com/gin-gonic/gin"
 )
 
+type CreateUserDto struct {
+	Name     string `json:"name" binding:"required"`
+	Email    string `json:"email" binding:"required,email"`
+	Password string `json:"password" binding:"required,min=8"`
+}
+
 func createUser(cx *gin.Context, db *ent.Client) {
-	var body map[string]string;
+	var body CreateUserDto
 
-	cx.BindJSON(&body)
+	err := cx.ShouldBindJSON(&body)
 
-	fmt.Println(body)
+	if err != nil {
+		response.Wrap(cx, 400, nil, err)
+		return
+	}
 
-	usecases.CreateUserUseCase(usecases.CreateUserUseCaseDto{Name: body["name"], Email: body["email"], Password: body["password"], Db: db, Cx: cx.Request.Context()})
+	usecases.CreateUserUseCase(usecases.CreateUserUseCaseDto{Name: body.Name, Email: body.Email, Password: body.Password, Db: db, Cx: cx.Request.Context()})
 
-	cx.String(200, "ok")
+	response.Wrap(cx, 201, nil, nil)
 }
 
 func UserController(app *gin.Engine, db *ent.Client) {

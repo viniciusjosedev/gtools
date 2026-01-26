@@ -26,5 +26,11 @@ func main() {
 
 	router.StartAllRoutes(app, db)
 
+	app.Use(func(cx *gin.Context) {
+		status := cx.Writer.Status()
+
+		fmt.Println(status)
+	})
+
 	app.Run(fmt.Sprintf(":%v", env.GetEnv("PORT")))
 }
