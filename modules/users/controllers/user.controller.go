@@ -30,5 +30,5 @@ func createUser(cx *gin.Context, db *ent.Client) {
 }
 
 func UserController(app *gin.Engine, db *ent.Client) {
-	app.POST("/", func(cx *gin.Context) { createUser(cx, db) })
+	app.POST("/user", func(cx *gin.Context) { createUser(cx, db) })
 }

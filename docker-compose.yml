@@ -1,0 +1,34 @@
+services:
+  gtools-api:
+    build:
+      context: .
+      target: ${GO_ENV}
+    container_name: gtools-api
+    ports:
+      - ${PORT}:${PORT}
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    networks:
+      - gtools-network
+
+  gtools-db:
+    image: postgres:latest
+    container_name: gtools-db
+    environment:
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+    ports:
+      - ${DATABASE_PORT}:${DATABASE_PORT}
+    networks:
+      - gtools-network
+    volumes:
+      - gtools-db_data:/var/lib/postgresql/data
+
+
+volumes:
+  gtools-db_data:
+
+networks:
+  gtools-network:
+    driver: bridge
